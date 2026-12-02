@@ -57,17 +57,30 @@
     touch-action: none;
     position: relative;
     margin: 5px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
   #wadah3d:active { cursor: grabbing; }
 
-  /* ===== BANGUN ===== */
+  /* WADAH UKURAN: Hanya untuk Zoom agar tidak merusak bentuk */
+  #wadahUkuran {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-style: preserve-3d;
+    transition: transform .1s linear;
+  }
+
+  /* ===== BANGUN (KUBUS / BALOK) ===== */
   #bangun {
     width: 140px; height: 140px;
-    position: absolute;
-    top: 50%; left: 50%;
+    position: relative;
     transform-style: preserve-3d;
-    transform: translate(-50%, -50%) rotateX(-18deg) rotateY(-28deg);
-    transition: transform .15s linear;
+    transform: rotateX(-18deg) rotateY(-28deg);
+    transition: transform .15s linear, width .3s, height .3s;
   }
 
   /* ============================================
@@ -82,7 +95,7 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 13px; font-weight: bold;
     backface-visibility: visible;
-    transition: background .3s, border-color .3s;
+    transition: background .3s, border-color .3s, width .3s, height .3s;
     text-shadow: 0 1px 2px rgba(255,255,255,.8);
   }
   .sisi.depan    { background: rgba(52, 152, 219, 0.32);  color: #1a5276; transform: translateZ(70px); }
@@ -94,9 +107,6 @@
 
   /* ============================================
      RUSUK KUBUS — 12 rusuk berwarna per arah
-     🔴 Merah = horizontal (sumbu X)
-     🟢 Hijau = vertikal (sumbu Y)
-     🔵 Biru  = kedalaman (sumbu Z)
      ============================================ */
   .rusuk {
     position: absolute;
@@ -105,6 +115,7 @@
     pointer-events: none;
     z-index: 5;
     border-radius: 2px;
+    transition: width .3s, height .3s, margin .3s, transform .3s;
   }
 
   /* 🔴 RUSUK HORIZONTAL (sumbu X) — MERAH */
@@ -154,6 +165,7 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 10px; font-weight: bold; color: #fff;
     text-shadow: 0 1px 2px rgba(0,0,0,.6);
+    transition: transform .3s, width .3s, height .3s, margin .3s;
   }
 
   .ts1 { transform: translate3d(-70px, -70px,  70px); }
@@ -378,38 +390,41 @@
 
 <!-- WADAH 3D -->
 <div id="wadah3d">
-  <div id="bangun">
-    <!-- 6 SISI -->
-    <div class="sisi depan">DEPAN</div>
-    <div class="sisi belakang">BELAKANG</div>
-    <div class="sisi kanan">KANAN</div>
-    <div class="sisi kiri">KIRI</div>
-    <div class="sisi atas">ATAS</div>
-    <div class="sisi bawah">BAWAH</div>
+  <!-- Wadah Ukuran (khusus untuk Zoom) -->
+  <div id="wadahUkuran">
+    <div id="bangun">
+      <!-- 6 SISI -->
+      <div class="sisi depan">DEPAN</div>
+      <div class="sisi belakang">BELAKANG</div>
+      <div class="sisi kanan">KANAN</div>
+      <div class="sisi kiri">KIRI</div>
+      <div class="sisi atas">ATAS</div>
+      <div class="sisi bawah">BAWAH</div>
 
-    <!-- 12 RUSUK -->
-    <div class="rusuk r1"></div>
-    <div class="rusuk r2"></div>
-    <div class="rusuk r3"></div>
-    <div class="rusuk r4"></div>
-    <div class="rusuk r5"></div>
-    <div class="rusuk r6"></div>
-    <div class="rusuk r7"></div>
-    <div class="rusuk r8"></div>
-    <div class="rusuk r9"></div>
-    <div class="rusuk r10"></div>
-    <div class="rusuk r11"></div>
-    <div class="rusuk r12"></div>
+      <!-- 12 RUSUK -->
+      <div class="rusuk r1"></div>
+      <div class="rusuk r2"></div>
+      <div class="rusuk r3"></div>
+      <div class="rusuk r4"></div>
+      <div class="rusuk r5"></div>
+      <div class="rusuk r6"></div>
+      <div class="rusuk r7"></div>
+      <div class="rusuk r8"></div>
+      <div class="rusuk r9"></div>
+      <div class="rusuk r10"></div>
+      <div class="rusuk r11"></div>
+      <div class="rusuk r12"></div>
 
-    <!-- 8 TITIK SUDUT -->
-    <div class="titik-sudut ts1">1</div>
-    <div class="titik-sudut ts2">2</div>
-    <div class="titik-sudut ts3">3</div>
-    <div class="titik-sudut ts4">4</div>
-    <div class="titik-sudut ts5">5</div>
-    <div class="titik-sudut ts6">6</div>
-    <div class="titik-sudut ts7">7</div>
-    <div class="titik-sudut ts8">8</div>
+      <!-- 8 TITIK SUDUT -->
+      <div class="titik-sudut ts1">1</div>
+      <div class="titik-sudut ts2">2</div>
+      <div class="titik-sudut ts3">3</div>
+      <div class="titik-sudut ts4">4</div>
+      <div class="titik-sudut ts5">5</div>
+      <div class="titik-sudut ts6">6</div>
+      <div class="titik-sudut ts7">7</div>
+      <div class="titik-sudut ts8">8</div>
+    </div>
   </div>
 </div>
 
@@ -439,17 +454,20 @@
 
 <script>
 /* ============================================================
-   ROTASI & ZOOM
+   ROTASI & ZOOM (DIPERBAIKI)
 ============================================================ */
 const wadah3d = document.getElementById('wadah3d');
+const wadahUkuran = document.getElementById('wadahUkuran');
 const bangun = document.getElementById('bangun');
 
 let rotX = -18, rotY = -28, scale = 1;
 let dragging = false, lastX = 0, lastY = 0;
 let pinchDist = 0;
 
+// Zoom hanya diterapkan ke wadahUkuran, BUKAN ke bangun
 function updateTransform() {
-  bangun.style.transform = `translate(-50%, -50%) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${scale})`;
+  wadahUkuran.style.transform = `scale(${scale})`;
+  bangun.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
 }
 
 /* MOUSE */
@@ -478,6 +496,7 @@ wadah3d.addEventListener('touchstart', (e) => {
     lastX = e.touches[0].clientX;
     lastY = e.touches[0].clientY;
     bangun.style.transition = 'none';
+    wadahUkuran.style.transition = 'none';
   } else if (e.touches.length === 2) {
     dragging = false;
     pinchDist = jarakDuaJari(e.touches);
@@ -496,7 +515,8 @@ wadah3d.addEventListener('touchmove', (e) => {
   } else if (e.touches.length === 2) {
     const d = jarakDuaJari(e.touches);
     if (pinchDist > 0) {
-      scale = Math.max(0.5, Math.min(2, scale * (d / pinchDist)));
+      // Menyesuaikan skala zoom
+      scale = Math.max(0.5, Math.min(2.5, scale * (d / pinchDist)));
       updateTransform();
     }
     pinchDist = d;
@@ -507,6 +527,7 @@ wadah3d.addEventListener('touchend', () => {
   dragging = false;
   pinchDist = 0;
   bangun.style.transition = 'transform .15s linear';
+  wadahUkuran.style.transition = 'transform .1s linear';
 });
 
 function jarakDuaJari(touches) {
@@ -518,7 +539,7 @@ function jarakDuaJari(touches) {
 /* Scroll zoom (desktop) */
 wadah3d.addEventListener('wheel', (e) => {
   e.preventDefault();
-  scale = Math.max(0.5, Math.min(2, scale - e.deltaY * 0.001));
+  scale = Math.max(0.5, Math.min(2.5, scale - e.deltaY * 0.001));
   updateTransform();
 }, { passive: false });
 
@@ -573,17 +594,20 @@ function toggle(jenis) {
 function resetRotasi() {
   rotX = -18; rotY = -28; scale = 1;
   bangun.style.transition = 'transform .5s ease';
+  wadahUkuran.style.transition = 'transform .5s ease';
   updateTransform();
 }
 
 /* ============================================================
-   AUTO-ROTATE saat idle
-============================================================ */
+   AUTO-ROTATE (Hanya di Desktop)
+   ============================================================ */
 let autoRotate = true;
 let idleTimer;
+const isMobile = window.matchMedia("(max-width: 500px)").matches;
 
 function autoAnimasi() {
-  if (autoRotate && !dragging) {
+  // Jika di HP, auto-rotate dimatikan agar siswa bisa zoom dengan tenang
+  if (autoRotate && !dragging && !isMobile) {
     rotY += 0.25;
     updateTransform();
   }
@@ -603,7 +627,7 @@ wadah3d.addEventListener('touchend', resetIdle);
 
 /* ============================================================
    START
-============================================================ */
+   ============================================================ */
 updateTransform();
 autoAnimasi();
 </script>
