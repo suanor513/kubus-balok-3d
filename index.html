@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kubus & Balok 3D — Rusuk Berwarna</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+<title>Kubus & Balok 3D — Interaktif</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -14,90 +14,54 @@
     align-items: center;
     overflow-x: hidden;
     user-select: none;
+    touch-action: pan-y;
   }
 
-  h1 {
-    margin: 15px 0 5px;
-    color: #2c3e50;
-    font-size: clamp(20px, 4vw, 28px);
-    text-shadow: 2px 2px 0 #fff;
-  }
-  .subjudul {
-    color: #7f8c8d;
-    font-size: clamp(12px, 2vw, 15px);
-    margin-bottom: 10px;
-    text-align: center;
-    padding: 0 15px;
-  }
+  h1 { margin: 15px 0 5px; color: #2c3e50; font-size: clamp(20px, 4vw, 28px); text-shadow: 2px 2px 0 #fff; }
+  .subjudul { color: #7f8c8d; font-size: clamp(12px, 2vw, 15px); margin-bottom: 10px; text-align: center; padding: 0 15px; }
 
-  /* ===== TOMBOL GANTI BANGUN ===== */
-  #tombolBangun {
-    display: flex; gap: 10px; margin-bottom: 10px;
-    z-index: 50;
-  }
+  /* TOMBOL GANTI BANGUN */
+  #tombolBangun { display: flex; gap: 10px; margin-bottom: 10px; z-index: 50; }
   #tombolBangun button {
-    padding: 10px 24px;
-    font-size: 15px; font-weight: bold;
-    border: none; border-radius: 10px;
-    cursor: pointer;
-    transition: all .2s;
-    box-shadow: 0 4px 0 rgba(0,0,0,.3);
+    padding: 10px 24px; font-size: 15px; font-weight: bold; border: none; border-radius: 10px;
+    cursor: pointer; transition: all .2s; box-shadow: 0 4px 0 rgba(0,0,0,.3);
   }
   #tombolBangun button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
   #btnKubus { background: #2980b9; color: #fff; }
   #btnBalok { background: #e67e22; color: #fff; }
   #tombolBangun button.aktif { outline: 3px solid #f1c40f; transform: scale(1.05); }
 
-  /* ===== AREA 3D ===== */
+  /* AREA 3D */
   #wadah3d {
-    width: min(400px, 92vw);
-    height: min(420px, 58vh);
-    perspective: 1200px;
+    width: min(400px, 92vw); height: min(400px, 50vh);
+    perspective: 1200px; /* Default zoom */
     cursor: grab;
     touch-action: none;
-    position: relative;
-    margin: 5px 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    position: relative; margin: 5px 0;
+    display: flex; justify-content: center; align-items: center;
   }
   #wadah3d:active { cursor: grabbing; }
 
-  /* WADAH UKURAN: Hanya untuk Zoom agar tidak merusak bentuk */
-  #wadahUkuran {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transform-style: preserve-3d;
-    transition: transform .1s linear;
-  }
-
-  /* ===== BANGUN (KUBUS / BALOK) ===== */
+  /* BANGUN */
   #bangun {
-    width: 140px; height: 140px;
-    position: relative;
+    width: 140px; height: 140px; position: relative;
     transform-style: preserve-3d;
     transform: rotateX(-18deg) rotateY(-28deg);
     transition: transform .15s linear, width .3s, height .3s;
   }
 
-  /* ============================================
-     SISI KUBUS (140×140×140, setengah = 70)
-     ============================================ */
+  /* SISI (Bisa Diklik) */
   .sisi {
-    position: absolute;
-    top: 0; left: 0;
-    width: 140px; height: 140px;
-    box-sizing: border-box;
-    border: 3px solid #2980b9;
+    position: absolute; top: 0; left: 0; width: 140px; height: 140px;
+    box-sizing: border-box; border: 3px solid #2980b9;
     display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: bold;
-    backface-visibility: visible;
-    transition: background .3s, border-color .3s, width .3s, height .3s;
-    text-shadow: 0 1px 2px rgba(255,255,255,.8);
+    font-size: 13px; font-weight: bold; backface-visibility: visible;
+    transition: all .3s; text-shadow: 0 1px 2px rgba(255,255,255,.8);
+    cursor: pointer; pointer-events: auto; /* Bisa diklik */
   }
+  /* Efek saat sisi di-hover */
+  .sisi:hover { border-width: 5px; box-shadow: 0 0 20px rgba(255,255,255,0.8) inset; }
+
   .sisi.depan    { background: rgba(52, 152, 219, 0.32);  color: #1a5276; transform: translateZ(70px); }
   .sisi.belakang { background: rgba(155, 89, 182, 0.32);  border-color: #8e44ad; color: #6c3483; transform: rotateY(180deg) translateZ(70px); }
   .sisi.kanan    { background: rgba(46, 204, 113, 0.32);  border-color: #27ae60; color: #1e8449; transform: rotateY(90deg) translateZ(70px); }
@@ -105,67 +69,47 @@
   .sisi.atas     { background: rgba(231, 76, 60, 0.32);   border-color: #c0392b; color: #922b21; transform: rotateX(90deg) translateZ(70px); }
   .sisi.bawah    { background: rgba(230, 126, 34, 0.32);  border-color: #d35400; color: #873600; transform: rotateX(-90deg) translateZ(70px); }
 
-  /* ============================================
-     RUSUK KUBUS — 12 rusuk berwarna per arah
-     ============================================ */
+  /* RUSUK */
   .rusuk {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform-style: preserve-3d;
-    pointer-events: none;
-    z-index: 5;
-    border-radius: 2px;
+    position: absolute; top: 50%; left: 50%; transform-style: preserve-3d;
+    pointer-events: none; z-index: 5; border-radius: 2px;
     transition: width .3s, height .3s, margin .3s, transform .3s;
   }
-
-  /* 🔴 RUSUK HORIZONTAL (sumbu X) — MERAH */
-  .r1, .r2, .r5, .r6 {
-    background: #e74c3c;
-    box-shadow: 0 0 6px rgba(231,76,60,.9), 0 0 12px rgba(231,76,60,.5);
-  }
+  .r1, .r2, .r5, .r6 { background: #e74c3c; box-shadow: 0 0 6px rgba(231,76,60,.9); }
   .r1  { width: 140px; height: 5px; margin: -2.5px 0 0 -70px; transform: translate3d(0, -70px,  70px); }
   .r2  { width: 140px; height: 5px; margin: -2.5px 0 0 -70px; transform: translate3d(0,  70px,  70px); }
   .r5  { width: 140px; height: 5px; margin: -2.5px 0 0 -70px; transform: translate3d(0, -70px, -70px); }
   .r6  { width: 140px; height: 5px; margin: -2.5px 0 0 -70px; transform: translate3d(0,  70px, -70px); }
 
-  /* 🟢 RUSUK VERTIKAL (sumbu Y) — HIJAU */
-  .r3, .r4, .r7, .r8 {
-    background: #27ae60;
-    box-shadow: 0 0 6px rgba(39,174,96,.9), 0 0 12px rgba(39,174,96,.5);
-  }
+  .r3, .r4, .r7, .r8 { background: #27ae60; box-shadow: 0 0 6px rgba(39,174,96,.9); }
   .r3  { width: 5px; height: 140px; margin: -70px 0 0 -2.5px; transform: translate3d(-70px, 0,  70px); }
   .r4  { width: 5px; height: 140px; margin: -70px 0 0 -2.5px; transform: translate3d( 70px, 0,  70px); }
   .r7  { width: 5px; height: 140px; margin: -70px 0 0 -2.5px; transform: translate3d(-70px, 0, -70px); }
   .r8  { width: 5px; height: 140px; margin: -70px 0 0 -2.5px; transform: translate3d( 70px, 0, -70px); }
 
-  /* 🔵 RUSUK KEDALAMAN (sumbu Z) — BIRU */
-  .r9, .r10, .r11, .r12 {
-    background: #3498db;
-    box-shadow: 0 0 6px rgba(52,152,219,.9), 0 0 12px rgba(52,152,219,.5);
-  }
+  .r9, .r10, .r11, .r12 { background: #3498db; box-shadow: 0 0 6px rgba(52,152,219,.9); }
   .r9  { width: 140px; height: 5px; margin: -2.5px 0 0 -70px; transform: translate3d(-70px, -70px, 0) rotateY(90deg); }
   .r10 { width: 140px; height: 5px; margin: -2.5px 0 0 -70px; transform: translate3d( 70px, -70px, 0) rotateY(90deg); }
   .r11 { width: 140px; height: 5px; margin: -2.5px 0 0 -70px; transform: translate3d(-70px,  70px, 0) rotateY(90deg); }
   .r12 { width: 140px; height: 5px; margin: -2.5px 0 0 -70px; transform: translate3d( 70px,  70px, 0) rotateY(90deg); }
 
-  /* ============================================
-     TITIK SUDUT KUBUS — 8 titik presisi
-     ============================================ */
+  /* TITIK SUDUT (Bisa Diklik) */
   .titik-sudut {
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 22px; height: 22px;
+    position: absolute; top: 50%; left: 50%; width: 22px; height: 22px;
     margin: -11px 0 0 -11px;
     background: radial-gradient(circle at 30% 30%, #ff8888, #e74c3c 60%, #c0392b);
-    border-radius: 50%;
-    border: 2px solid #fff;
+    border-radius: 50%; border: 2px solid #fff;
     box-shadow: 0 0 12px #e74c3c, 0 2px 6px rgba(0,0,0,.5);
-    pointer-events: none;
-    z-index: 15;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: bold; color: #fff;
-    text-shadow: 0 1px 2px rgba(0,0,0,.6);
-    transition: transform .3s, width .3s, height .3s, margin .3s;
+    z-index: 15; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6);
+    transition: all .2s; cursor: pointer; pointer-events: auto; /* Bisa diklik */
+  }
+  /* Efek saat titik sudut di-klik / disentuh */
+  .titik-sudut:hover { transform: scale(1.4) translateZ(10px); z-index: 99; }
+  .titik-sudut.aktif { 
+    background: radial-gradient(circle at 30% 30%, #a3e4d7, #1abc9c 60%, #16a085); 
+    box-shadow: 0 0 20px #1abc9c, 0 4px 10px rgba(0,0,0,.6);
+    transform: scale(1.5) translateZ(20px); z-index: 99;
   }
 
   .ts1 { transform: translate3d(-70px, -70px,  70px); }
@@ -177,11 +121,8 @@
   .ts7 { transform: translate3d(-70px,  70px, -70px); }
   .ts8 { transform: translate3d( 70px,  70px, -70px); }
 
-  /* ============================================
-     BALOK — 200×120×100
-     ============================================ */
+  /* BALOK */
   #bangun.balok { width: 200px; height: 120px; }
-
   #bangun.balok .sisi { width: 200px; height: 120px; }
   #bangun.balok .depan    { transform: translateZ(50px); }
   #bangun.balok .belakang { transform: rotateY(180deg) translateZ(50px); }
@@ -190,25 +131,21 @@
   #bangun.balok .atas     { transform: rotateX(90deg) translateZ(60px); width: 200px; height: 100px; top: 10px; }
   #bangun.balok .bawah    { transform: rotateX(-90deg) translateZ(60px); width: 200px; height: 100px; top: 10px; }
 
-  /* Rusuk balok — horizontal MERAH */
   #bangun.balok .r1  { width: 200px; height: 5px; margin: -2.5px 0 0 -100px; transform: translate3d(0, -60px, 50px); }
   #bangun.balok .r2  { width: 200px; height: 5px; margin: -2.5px 0 0 -100px; transform: translate3d(0,  60px, 50px); }
   #bangun.balok .r5  { width: 200px; height: 5px; margin: -2.5px 0 0 -100px; transform: translate3d(0, -60px, -50px); }
   #bangun.balok .r6  { width: 200px; height: 5px; margin: -2.5px 0 0 -100px; transform: translate3d(0,  60px, -50px); }
 
-  /* Rusuk balok — vertikal HIJAU */
   #bangun.balok .r3  { width: 5px; height: 120px; margin: -60px 0 0 -2.5px; transform: translate3d(-100px, 0, 50px); }
   #bangun.balok .r4  { width: 5px; height: 120px; margin: -60px 0 0 -2.5px; transform: translate3d( 100px, 0, 50px); }
   #bangun.balok .r7  { width: 5px; height: 120px; margin: -60px 0 0 -2.5px; transform: translate3d(-100px, 0, -50px); }
   #bangun.balok .r8  { width: 5px; height: 120px; margin: -60px 0 0 -2.5px; transform: translate3d( 100px, 0, -50px); }
 
-  /* Rusuk balok — kedalaman BIRU */
   #bangun.balok .r9  { width: 100px; height: 5px; margin: -2.5px 0 0 -50px; transform: translate3d(-100px, -60px, 0) rotateY(90deg); }
   #bangun.balok .r10 { width: 100px; height: 5px; margin: -2.5px 0 0 -50px; transform: translate3d( 100px, -60px, 0) rotateY(90deg); }
   #bangun.balok .r11 { width: 100px; height: 5px; margin: -2.5px 0 0 -50px; transform: translate3d(-100px,  60px, 0) rotateY(90deg); }
   #bangun.balok .r12 { width: 100px; height: 5px; margin: -2.5px 0 0 -50px; transform: translate3d( 100px,  60px, 0) rotateY(90deg); }
 
-  /* Titik sudut balok */
   #bangun.balok .ts1 { transform: translate3d(-100px, -60px,  50px); }
   #bangun.balok .ts2 { transform: translate3d( 100px, -60px,  50px); }
   #bangun.balok .ts3 { transform: translate3d(-100px,  60px,  50px); }
@@ -218,94 +155,57 @@
   #bangun.balok .ts7 { transform: translate3d(-100px,  60px, -50px); }
   #bangun.balok .ts8 { transform: translate3d( 100px,  60px, -50px); }
 
-  /* ===== LEGEND ===== */
+  /* LEGEND & TOMBOL KONTROL */
   #legend {
-    display: flex; gap: 12px; flex-wrap: wrap;
-    justify-content: center;
-    margin: 10px 0;
-    padding: 10px 18px;
-    background: rgba(255,255,255,.85);
-    border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(0,0,0,.1);
-    font-size: 12px; font-weight: bold; color: #2c3e50;
-    max-width: 95vw;
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin: 10px 0; padding: 10px 18px; background: rgba(255,255,255,.85);
+    border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,.1);
+    font-size: 12px; font-weight: bold; color: #2c3e50; max-width: 95vw;
   }
   #legend div { display: flex; align-items: center; gap: 5px; }
-  #legend .kotak {
-    width: 18px; height: 18px; border-radius: 4px;
-    display: inline-block;
-    flex-shrink: 0;
-  }
-  #legend .ts-legend {
-    background: radial-gradient(circle at 30% 30%, #ff8888, #e74c3c);
-    border-radius: 50%;
-    border: 2px solid #fff;
-    box-shadow: 0 0 6px #e74c3c;
-  }
-  #legend .rusuk-merah {
-    background: #e74c3c;
-    height: 5px; border-radius: 2px;
-    box-shadow: 0 0 6px rgba(231,76,60,.9);
-  }
-  #legend .rusuk-hijau {
-    background: #27ae60;
-    height: 5px; border-radius: 2px;
-    box-shadow: 0 0 6px rgba(39,174,96,.9);
-  }
-  #legend .rusuk-biru {
-    background: #3498db;
-    height: 5px; border-radius: 2px;
-    box-shadow: 0 0 6px rgba(52,152,219,.9);
-  }
-  #legend .sisi-legend {
-    background: rgba(52,152,219,.5);
-    border: 2px solid #2980b9;
-  }
+  #legend .kotak { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
+  #legend .ts-legend { background: radial-gradient(circle at 30% 30%, #ff8888, #e74c3c); border-radius: 50%; border: 2px solid #fff; }
+  #legend .rusuk-merah { background: #e74c3c; height: 5px; }
+  #legend .rusuk-hijau { background: #27ae60; height: 5px; }
+  #legend .rusuk-biru { background: #3498db; height: 5px; }
+  #legend .sisi-legend { background: rgba(52,152,219,.5); border: 2px solid #2980b9; }
 
-  /* ===== KONTROL TOGGLE ===== */
   #kontrol {
-    display: flex; gap: 8px; flex-wrap: wrap;
-    justify-content: center;
-    margin: 8px 0 15px;
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0 15px;
   }
   #kontrol button {
-    padding: 8px 14px;
-    font-size: 12px; font-weight: bold;
-    border: 2px solid #2c3e50;
-    border-radius: 10px;
-    background: #fff; color: #2c3e50;
-    cursor: pointer;
-    transition: all .15s;
+    padding: 8px 14px; font-size: 12px; font-weight: bold;
+    border: 2px solid #2c3e50; border-radius: 10px;
+    background: #fff; color: #2c3e50; cursor: pointer; transition: all .15s;
   }
   #kontrol button.on { background: #2c3e50; color: #fff; }
   #kontrol button:active { transform: scale(.95); }
 
+  /* TOMBOL PANAH MANUAL */
+  #tombolPanah {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    margin-bottom: 15px;
+  }
+  #tombolPanah .baris { display: flex; gap: 5px; }
+  #tombolPanah button {
+    width: 45px; height: 45px; font-size: 20px; border-radius: 50%;
+    background: #fff; border: 2px solid #bdc3c7; cursor: pointer;
+    box-shadow: 0 3px 5px rgba(0,0,0,.2); display: flex; justify-content: center; align-items: center;
+  }
+  #tombolPanah button:active { background: #ecf0f1; transform: translateY(2px); box-shadow: none; }
+
   #info {
-    padding: 10px 20px;
-    background: #fff;
-    border-radius: 12px;
-    font-size: clamp(12px, 2vw, 15px);
-    color: #2c3e50;
+    padding: 10px 20px; background: #fff; border-radius: 12px;
+    font-size: clamp(12px, 2vw, 15px); color: #2c3e50;
     box-shadow: 0 4px 15px rgba(0,0,0,.1);
-    margin: 5px 15px 15px;
-    text-align: center;
-    max-width: 500px;
-    line-height: 1.5;
+    margin: 5px 15px 15px; text-align: center; max-width: 500px;
   }
   #info strong { color: #e74c3c; }
+  #panduan { font-size: 12px; color: #7f8c8d; margin-bottom: 10px; font-style: italic; }
 
-  #panduan {
-    font-size: 12px;
-    color: #7f8c8d;
-    margin-bottom: 10px;
-    text-align: center;
-    font-style: italic;
-  }
-
-  /* ===== RESPONSIF HP ===== */
+  /* RESPONSIF HP */
   @media (max-width: 500px) {
     #bangun { width: 110px; height: 110px; }
-
     .sisi { width: 110px; height: 110px; font-size: 11px; }
     .sisi.depan    { transform: translateZ(55px); }
     .sisi.belakang { transform: rotateY(180deg) translateZ(55px); }
@@ -314,7 +214,6 @@
     .sisi.atas     { transform: rotateX(90deg) translateZ(55px); }
     .sisi.bawah    { transform: rotateX(-90deg) translateZ(55px); }
 
-    /* Rusuk kubus HP */
     .r1  { width: 110px; margin: -2.5px 0 0 -55px; transform: translate3d(0, -55px,  55px); }
     .r2  { width: 110px; margin: -2.5px 0 0 -55px; transform: translate3d(0,  55px,  55px); }
     .r5  { width: 110px; margin: -2.5px 0 0 -55px; transform: translate3d(0, -55px, -55px); }
@@ -338,10 +237,8 @@
     .ts6 { transform: translate3d( 55px, -55px, -55px); }
     .ts7 { transform: translate3d(-55px,  55px, -55px); }
     .ts8 { transform: translate3d( 55px,  55px, -55px); }
-
     .titik-sudut { width: 18px; height: 18px; margin: -9px 0 0 -9px; font-size: 9px; }
 
-    /* Balok HP */
     #bangun.balok { width: 160px; height: 96px; }
     #bangun.balok .sisi { width: 160px; height: 96px; }
     #bangun.balok .depan    { transform: translateZ(40px); }
@@ -380,55 +277,46 @@
 <body>
 
 <h1>🧊 Kubus & Balok 3D</h1>
-<div class="subjudul">Titik Sudut (merah) • Rusuk (3 warna) • Sisi (berwarna)</div>
+<div class="subjudul">Klik titik sudut untuk menyala! • Putar dengan tombol / geser</div>
 
-<!-- GANTI BANGUN -->
 <div id="tombolBangun">
   <button id="btnKubus" class="aktif" onclick="pilihBangun('kubus')">🧊 Kubus</button>
   <button id="btnBalok" onclick="pilihBangun('balok')">📦 Balok</button>
 </div>
 
-<!-- WADAH 3D -->
 <div id="wadah3d">
-  <!-- Wadah Ukuran (khusus untuk Zoom) -->
-  <div id="wadahUkuran">
-    <div id="bangun">
-      <!-- 6 SISI -->
-      <div class="sisi depan">DEPAN</div>
-      <div class="sisi belakang">BELAKANG</div>
-      <div class="sisi kanan">KANAN</div>
-      <div class="sisi kiri">KIRI</div>
-      <div class="sisi atas">ATAS</div>
-      <div class="sisi bawah">BAWAH</div>
+  <div id="bangun">
+    <div class="sisi depan">DEPAN</div>
+    <div class="sisi belakang">BELAKANG</div>
+    <div class="sisi kanan">KANAN</div>
+    <div class="sisi kiri">KIRI</div>
+    <div class="sisi atas">ATAS</div>
+    <div class="sisi bawah">BAWAH</div>
 
-      <!-- 12 RUSUK -->
-      <div class="rusuk r1"></div>
-      <div class="rusuk r2"></div>
-      <div class="rusuk r3"></div>
-      <div class="rusuk r4"></div>
-      <div class="rusuk r5"></div>
-      <div class="rusuk r6"></div>
-      <div class="rusuk r7"></div>
-      <div class="rusuk r8"></div>
-      <div class="rusuk r9"></div>
-      <div class="rusuk r10"></div>
-      <div class="rusuk r11"></div>
-      <div class="rusuk r12"></div>
+    <div class="rusuk r1"></div><div class="rusuk r2"></div><div class="rusuk r3"></div>
+    <div class="rusuk r4"></div><div class="rusuk r5"></div><div class="rusuk r6"></div>
+    <div class="rusuk r7"></div><div class="rusuk r8"></div><div class="rusuk r9"></div>
+    <div class="rusuk r10"></div><div class="rusuk r11"></div><div class="rusuk r12"></div>
 
-      <!-- 8 TITIK SUDUT -->
-      <div class="titik-sudut ts1">1</div>
-      <div class="titik-sudut ts2">2</div>
-      <div class="titik-sudut ts3">3</div>
-      <div class="titik-sudut ts4">4</div>
-      <div class="titik-sudut ts5">5</div>
-      <div class="titik-sudut ts6">6</div>
-      <div class="titik-sudut ts7">7</div>
-      <div class="titik-sudut ts8">8</div>
-    </div>
+    <div class="titik-sudut ts1">1</div><div class="titik-sudut ts2">2</div>
+    <div class="titik-sudut ts3">3</div><div class="titik-sudut ts4">4</div>
+    <div class="titik-sudut ts5">5</div><div class="titik-sudut ts6">6</div>
+    <div class="titik-sudut ts7">7</div><div class="titik-sudut ts8">8</div>
   </div>
 </div>
 
-<!-- LEGEND -->
+<!-- TOMBOL PUTAR MANUAL (Solusi Anti-Gagal di HP) -->
+<div id="tombolPanah">
+  <div class="baris">
+    <button onclick="putarManual('atas')">⬆️</button>
+  </div>
+  <div class="baris">
+    <button onclick="putarManual('kiri')">⬅️</button>
+    <button onclick="putarManual('bawah')">⬇️</button>
+    <button onclick="putarManual('kanan')">➡️</button>
+  </div>
+</div>
+
 <div id="legend">
   <div><span class="kotak ts-legend"></span> Titik Sudut</div>
   <div><span class="kotak rusuk-merah"></span> Rusuk Horizontal</div>
@@ -437,7 +325,6 @@
   <div><span class="kotak sisi-legend"></span> Sisi</div>
 </div>
 
-<!-- KONTROL TOGGLE -->
 <div id="kontrol">
   <button id="toggleSudut" class="on" onclick="toggle('sudut')">👁️ Titik Sudut</button>
   <button id="toggleRusuk" class="on" onclick="toggle('rusuk')">📏 Rusuk</button>
@@ -445,32 +332,68 @@
   <button onclick="resetRotasi()">🔄 Reset</button>
 </div>
 
-<!-- INFO -->
 <div id="info">
   <span id="infoBangun"><strong>Kubus</strong> memiliki <strong>8 titik sudut</strong>, <strong>12 rusuk</strong>, dan <strong>6 sisi</strong>.</span>
 </div>
 
-<div id="panduan">💡 Drag untuk memutar • Scroll/pinch untuk zoom</div>
-
 <script>
 /* ============================================================
-   ROTASI & ZOOM (DIPERBAIKI)
+   LOGIKA FINAL (INTERAKTIF & ANTI-BUG)
 ============================================================ */
 const wadah3d = document.getElementById('wadah3d');
-const wadahUkuran = document.getElementById('wadahUkuran');
 const bangun = document.getElementById('bangun');
 
-let rotX = -18, rotY = -28, scale = 1;
+let rotX = -18, rotY = -28;
+let perspectiveVal = 1200; 
 let dragging = false, lastX = 0, lastY = 0;
 let pinchDist = 0;
 
-// Zoom hanya diterapkan ke wadahUkuran, BUKAN ke bangun
+// Perbarui Transformasi
 function updateTransform() {
-  wadahUkuran.style.transform = `scale(${scale})`;
+  wadah3d.style.perspective = `${perspectiveVal}px`;
   bangun.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
 }
 
-/* MOUSE */
+// FITUR KLIK TITIK SUDUT
+document.querySelectorAll('.titik-sudut').forEach(titik => {
+  titik.addEventListener('click', function(e) {
+    e.stopPropagation(); // Mencegah bentrok dengan fungsi drag
+    // Jika sudah aktif, matikan. Jika belum, nyalakan.
+    this.classList.toggle('aktif');
+  });
+});
+
+// FITUR KLIK SISI
+document.querySelectorAll('.sisi').forEach(sisi => {
+  sisi.addEventListener('click', function(e) {
+    e.stopPropagation();
+    this.classList.toggle('aktif');
+    // Ganti warna saat diklik
+    if (this.classList.contains('aktif')) {
+      this.style.background = 'rgba(241, 196, 15, 0.8)';
+    } else {
+      this.style.background = ''; // Kembali ke warna aslinya via CSS
+    }
+  });
+});
+
+// TOMBOL PUTAR MANUAL
+function putarManual(arah) {
+  bangun.style.transition = 'transform .3s ease';
+  if (arah === 'kiri')  rotY -= 30;
+  if (arah === 'kanan') rotY += 30;
+  if (arah === 'atas')  rotX -= 30;
+  if (arah === 'bawah') rotX += 30;
+  
+  // Batasi putaran atas-bawah agar tidak jungkir balik
+  rotX = Math.max(-89, Math.min(89, rotX));
+  updateTransform();
+  
+  // Kembalikan kecepatan transisi normal setelah selesai
+  setTimeout(() => { bangun.style.transition = 'transform .15s linear'; }, 300);
+}
+
+/* MOUSE EVENTS (LAPTOP) */
 wadah3d.addEventListener('mousedown', (e) => {
   dragging = true;
   lastX = e.clientX; lastY = e.clientY;
@@ -488,15 +411,19 @@ window.addEventListener('mouseup', () => {
   dragging = false;
   bangun.style.transition = 'transform .15s linear';
 });
+wadah3d.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  perspectiveVal = Math.max(400, Math.min(2500, perspectiveVal + e.deltaY * 1.5));
+  updateTransform();
+}, { passive: false });
 
-/* TOUCH — drag + pinch zoom */
+/* TOUCH EVENTS (HP) */
 wadah3d.addEventListener('touchstart', (e) => {
   if (e.touches.length === 1) {
     dragging = true;
     lastX = e.touches[0].clientX;
     lastY = e.touches[0].clientY;
     bangun.style.transition = 'none';
-    wadahUkuran.style.transition = 'none';
   } else if (e.touches.length === 2) {
     dragging = false;
     pinchDist = jarakDuaJari(e.touches);
@@ -515,8 +442,7 @@ wadah3d.addEventListener('touchmove', (e) => {
   } else if (e.touches.length === 2) {
     const d = jarakDuaJari(e.touches);
     if (pinchDist > 0) {
-      // Menyesuaikan skala zoom
-      scale = Math.max(0.5, Math.min(2.5, scale * (d / pinchDist)));
+      perspectiveVal = Math.max(400, Math.min(2500, perspectiveVal - (d - pinchDist) * 3));
       updateTransform();
     }
     pinchDist = d;
@@ -527,7 +453,6 @@ wadah3d.addEventListener('touchend', () => {
   dragging = false;
   pinchDist = 0;
   bangun.style.transition = 'transform .15s linear';
-  wadahUkuran.style.transition = 'transform .1s linear';
 });
 
 function jarakDuaJari(touches) {
@@ -536,49 +461,31 @@ function jarakDuaJari(touches) {
   return Math.sqrt(dx*dx + dy*dy);
 }
 
-/* Scroll zoom (desktop) */
-wadah3d.addEventListener('wheel', (e) => {
-  e.preventDefault();
-  scale = Math.max(0.5, Math.min(2.5, scale - e.deltaY * 0.001));
-  updateTransform();
-}, { passive: false });
-
-/* ============================================================
-   GANTI KUBUS ↔ BALOK
-============================================================ */
+/* GANTI KUBUS ↔ BALOK */
 function pilihBangun(jenis) {
   bangun.classList.toggle('balok', jenis === 'balok');
   document.getElementById('btnKubus').classList.toggle('aktif', jenis === 'kubus');
   document.getElementById('btnBalok').classList.toggle('aktif', jenis === 'balok');
 
   if (jenis === 'kubus') {
-    document.getElementById('infoBangun').innerHTML =
-      '<strong>Kubus</strong> memiliki <strong>8 titik sudut</strong>, <strong>12 rusuk</strong>, dan <strong>6 sisi</strong>.';
+    document.getElementById('infoBangun').innerHTML = '<strong>Kubus</strong> memiliki <strong>8 titik sudut</strong>, <strong>12 rusuk</strong>, dan <strong>6 sisi</strong>.';
   } else {
-    document.getElementById('infoBangun').innerHTML =
-      '<strong>Balok</strong> memiliki <strong>8 titik sudut</strong>, <strong>12 rusuk</strong>, dan <strong>6 sisi</strong>.';
+    document.getElementById('infoBangun').innerHTML = '<strong>Balok</strong> memiliki <strong>8 titik sudut</strong>, <strong>12 rusuk</strong>, dan <strong>6 sisi</strong>.';
   }
   updateTransform();
 }
 
-/* ============================================================
-   TOGGLE TAMPILAN
-============================================================ */
+/* TOGGLE TAMPILAN */
 const status = { sudut: true, rusuk: true, sisi: true };
-
 function toggle(jenis) {
   status[jenis] = !status[jenis];
   const btn = document.getElementById('toggle' + jenis.charAt(0).toUpperCase() + jenis.slice(1));
   btn.classList.toggle('on', status[jenis]);
 
   if (jenis === 'sudut') {
-    document.querySelectorAll('.titik-sudut').forEach(el => {
-      el.style.display = status.sudut ? 'flex' : 'none';
-    });
+    document.querySelectorAll('.titik-sudut').forEach(el => el.style.display = status.sudut ? 'flex' : 'none');
   } else if (jenis === 'rusuk') {
-    document.querySelectorAll('.rusuk').forEach(el => {
-      el.style.display = status.rusuk ? 'block' : 'none';
-    });
+    document.querySelectorAll('.rusuk').forEach(el => el.style.display = status.rusuk ? 'block' : 'none');
   } else if (jenis === 'sisi') {
     document.querySelectorAll('.sisi').forEach(el => {
       el.style.background = status.sisi ? '' : 'transparent';
@@ -588,48 +495,18 @@ function toggle(jenis) {
   }
 }
 
-/* ============================================================
-   RESET
-============================================================ */
+/* RESET */
 function resetRotasi() {
-  rotX = -18; rotY = -28; scale = 1;
+  rotX = -18; rotY = -28; perspectiveVal = 1200; 
   bangun.style.transition = 'transform .5s ease';
-  wadahUkuran.style.transition = 'transform .5s ease';
   updateTransform();
+  // Hapus semua nyala yang sedang aktif
+  document.querySelectorAll('.aktif').forEach(el => el.classList.remove('aktif'));
+  document.querySelectorAll('.sisi').forEach(el => el.style.background = '');
 }
 
-/* ============================================================
-   AUTO-ROTATE (Hanya di Desktop)
-   ============================================================ */
-let autoRotate = true;
-let idleTimer;
-const isMobile = window.matchMedia("(max-width: 500px)").matches;
-
-function autoAnimasi() {
-  // Jika di HP, auto-rotate dimatikan agar siswa bisa zoom dengan tenang
-  if (autoRotate && !dragging && !isMobile) {
-    rotY += 0.25;
-    updateTransform();
-  }
-  requestAnimationFrame(autoAnimasi);
-}
-
-function resetIdle() {
-  autoRotate = false;
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => { autoRotate = true; }, 2500);
-}
-
-wadah3d.addEventListener('mousedown', resetIdle);
-wadah3d.addEventListener('touchstart', resetIdle, { passive: true });
-window.addEventListener('mouseup', resetIdle);
-wadah3d.addEventListener('touchend', resetIdle);
-
-/* ============================================================
-   START
-   ============================================================ */
+/* START */
 updateTransform();
-autoAnimasi();
 </script>
 </body>
 </html>
